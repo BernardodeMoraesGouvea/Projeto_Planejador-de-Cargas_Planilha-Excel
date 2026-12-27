@@ -1,0 +1,391 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#101d35">
+  <meta name="description" content="Planejador de Cargas — organize produtos, calcule peso e volume e acompanhe a ocupação do caminhão.">
+  <title>Planejador de Cargas</title>
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#conteudo">Pular para o conteúdo</a>
+
+  <div class="app-shell">
+    <!-- Menu lateral (desktop) -->
+    <aside class="sidebar" aria-label="Navegação principal">
+      <a class="brand" href="#inicio" aria-label="Planejador de Cargas — início">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M4 9.5 16 3l12 6.5v13L16 29 4 22.5v-13Z" stroke="currentColor" stroke-width="1.8"/>
+            <path d="m4.5 9.8 11.5 6.4 11.5-6.4M16 16.2V28M10 6.3l12 6.5" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/>
+          </svg>
+        </span>
+        <span class="brand-copy">
+          <strong>Planejador</strong>
+          <small>DE CARGAS</small>
+        </span>
+      </a>
+
+      <div class="sidebar-label">MENU</div>
+      <nav class="side-nav">
+        <a class="nav-link active" href="#inicio" data-nav="inicio"><span class="nav-icon" aria-hidden="true">⌂</span> Visão geral</a>
+        <a class="nav-link" href="#produtos" data-nav="produtos"><span class="nav-icon" aria-hidden="true">▦</span> Produtos da carga</a>
+        <a class="nav-link" href="#veiculo" data-nav="veiculo"><span class="nav-icon" aria-hidden="true">▣</span> Veículo</a>
+        <a class="nav-link" href="#dados" data-nav="dados"><span class="nav-icon" aria-hidden="true">⇄</span> Planilha e dados</a>
+      </nav>
+
+      <div class="sidebar-spacer"></div>
+
+      <div class="sidebar-help">
+        <span class="help-icon" aria-hidden="true">✦</span>
+        <strong>Planeje com precisão</strong>
+        <p>Acompanhe os limites de peso e volume antes de carregar.</p>
+        <a href="#simulador">Abrir simulador <span aria-hidden="true">↗</span></a>
+      </div>
+
+      <div class="sidebar-footer">
+        <span class="status-dot"></span> Seus dados ficam neste dispositivo
+      </div>
+    </aside>
+
+    <!-- Coluna principal -->
+    <div class="main-column">
+      <header class="topbar">
+        <div class="mobile-brand">
+          <span class="brand-mark" aria-hidden="true">
+            <svg viewBox="0 0 32 32" fill="none">
+              <path d="M4 9.5 16 3l12 6.5v13L16 29 4 22.5v-13Z" stroke="currentColor" stroke-width="1.8"/>
+              <path d="m4.5 9.8 11.5 6.4 11.5-6.4M16 16.2V28" stroke="currentColor" stroke-width="1.8"/>
+            </svg>
+          </span>
+          <strong>Planejador<span> de Cargas</span></strong>
+        </div>
+
+        <div class="topbar-context">
+          <span class="eyebrow">GESTÃO DE TRANSPORTE</span>
+          <span id="today-label">Seu planejamento</span>
+        </div>
+
+        <div class="topbar-actions">
+          <span class="data-pill" id="data-status" role="status">
+            <span class="status-dot"></span>
+            <span id="data-status-text">Carregando dados…</span>
+          </span>
+          <button class="button button-quiet button-small desktop-only" type="button" id="import-button" title="Importar dados de um arquivo CSV">
+            ↥ <span>Importar CSV</span>
+          </button>
+          <button class="button button-primary button-small" type="button" id="export-button">
+            ↓ <span>Exportar CSV</span>
+          </button>
+        </div>
+      </header>
+
+      <main id="conteudo" class="content">
+        <!-- Cabeçalho da página -->
+        <section id="inicio" class="welcome-section" aria-labelledby="page-title">
+          <div>
+            <p class="eyebrow accent-eyebrow">PAINEL DE CONTROLE</p>
+            <h1 id="page-title">Visão geral da carga<span class="title-period">.</span></h1>
+            <p class="welcome-copy">Tudo o que você precisa para planejar um transporte seguro e eficiente.</p>
+          </div>
+          <button class="button button-primary add-main-button" type="button" data-action="add-product">
+            <span aria-hidden="true">＋</span> Adicionar produto
+          </button>
+        </section>
+
+        <!-- Indicadores principais -->
+        <section class="stats-grid" aria-label="Indicadores da carga">
+          <article class="stat-card stat-weight">
+            <div class="stat-top">
+              <span class="stat-label">Peso transportado</span>
+              <span class="stat-icon" aria-hidden="true">↕</span>
+            </div>
+            <div class="stat-value" id="stat-weight">—</div>
+            <div class="stat-foot"><span id="stat-weight-percent">—</span><span>da capacidade</span></div>
+          </article>
+
+          <article class="stat-card stat-volume">
+            <div class="stat-top">
+              <span class="stat-label">Volume ocupado</span>
+              <span class="stat-icon" aria-hidden="true">◫</span>
+            </div>
+            <div class="stat-value" id="stat-volume">—</div>
+            <div class="stat-foot"><span id="stat-volume-percent">—</span><span>da capacidade</span></div>
+          </article>
+
+          <article class="stat-card stat-products">
+            <div class="stat-top">
+              <span class="stat-label">Produtos cadastrados</span>
+              <span class="stat-icon" aria-hidden="true">▦</span>
+            </div>
+            <div class="stat-value" id="stat-products">—</div>
+            <div class="stat-foot"><span id="stat-units">—</span><span>unidades na carga</span></div>
+          </article>
+        </section>
+
+        <!-- Ocupação e veículo -->
+        <section class="dashboard-grid" aria-label="Ocupação e situação da carga">
+          <article class="panel occupancy-panel">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">CAPACIDADE DO VEÍCULO</p>
+                <h2>Ocupação da carga</h2>
+              </div>
+              <span class="live-badge"><span></span> Ao vivo</span>
+            </div>
+
+            <div class="capacity-row">
+              <div class="capacity-heading">
+                <div class="capacity-name">
+                  <span class="capacity-symbol weight-symbol">↕</span>
+                  <div>
+                    <strong>Peso total</strong>
+                    <small id="weight-subtitle">0 kg de 5.000 kg</small>
+                  </div>
+                </div>
+                <strong class="capacity-percent" id="weight-percent">0%</strong>
+              </div>
+              <div class="progress-track" role="progressbar" id="weight-progress" aria-label="Ocupação da capacidade de peso" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <span class="progress-fill weight-fill" id="weight-bar"></span>
+              </div>
+              <div class="capacity-bottom">
+                <span id="weight-remaining">5.000 kg disponíveis</span>
+                <span class="capacity-limit">Limite de peso</span>
+              </div>
+            </div>
+
+            <div class="capacity-row">
+              <div class="capacity-heading">
+                <div class="capacity-name">
+                  <span class="capacity-symbol volume-symbol">◫</span>
+                  <div>
+                    <strong>Volume total</strong>
+                    <small id="volume-subtitle">0 m³ de 30 m³</small>
+                  </div>
+                </div>
+                <strong class="capacity-percent" id="volume-percent">0%</strong>
+              </div>
+              <div class="progress-track" role="progressbar" id="volume-progress" aria-label="Ocupação da capacidade de volume" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                <span class="progress-fill volume-fill" id="volume-bar"></span>
+              </div>
+              <div class="capacity-bottom">
+                <span id="volume-remaining">30 m³ disponíveis</span>
+                <span class="capacity-limit">Limite de volume</span>
+              </div>
+            </div>
+
+            <div class="capacity-alert" id="capacity-alert" hidden></div>
+          </article>
+
+          <article class="panel vehicle-panel" id="veiculo">
+            <div class="panel-heading">
+              <div>
+                <p class="eyebrow">CONFIGURAÇÃO</p>
+                <h2>Seu veículo</h2>
+              </div>
+              <button class="icon-button" type="button" id="edit-truck-button" aria-label="Editar veículo" title="Editar veículo">✎</button>
+            </div>
+
+            <div class="vehicle-illustration" aria-hidden="true">
+              <svg viewBox="0 0 260 116" fill="none">
+                <path d="M23 35c0-5 4-9 9-9h127c5 0 9 4 9 9v48H23V35Z" fill="#DCE8F6"/>
+                <path d="M168 49h37c5 0 9 2 12 6l20 24v6h-69V49Z" fill="#BCD1E8"/>
+                <path d="M185 55h17c3 0 5 1 7 4l12 15h-36V55Z" fill="#F8FBFF"/>
+                <path d="M16 83h235v9c0 4-3 7-7 7H23c-4 0-7-3-7-7v-9Z" fill="#2B4567"/>
+                <path d="M35 40h120v34H35V40Z" fill="#B7CBE2"/>
+                <path d="M43 48h42v18H43V48Zm52 0h52v18H95V48Z" fill="#F8FBFF"/>
+                <circle cx="65" cy="98" r="13" fill="#182B46"/>
+                <circle cx="65" cy="98" r="5" fill="#DCE8F6"/>
+                <circle cx="207" cy="98" r="13" fill="#182B46"/>
+                <circle cx="207" cy="98" r="5" fill="#DCE8F6"/>
+                <path d="M19 78h14M238 78h11" stroke="#15A887" stroke-width="4" stroke-linecap="round"/>
+              </svg>
+            </div>
+
+            <div class="vehicle-name-row">
+              <div>
+                <h3 id="truck-name">Caminhão</h3>
+                <p id="truck-description">Capacidade configurada</p>
+              </div>
+              <span class="vehicle-tag">ATIVO</span>
+            </div>
+
+            <div class="vehicle-specs">
+              <div><span>Capacidade de peso</span><strong id="truck-weight">5.000 kg</strong></div>
+              <div><span>Capacidade de volume</span><strong id="truck-volume">30 m³</strong></div>
+            </div>
+
+            <button class="text-button" type="button" id="edit-truck-text">
+              Editar capacidade do veículo <span aria-hidden="true">→</span>
+            </button>
+          </article>
+        </section>
+
+        <!-- Lista de produtos -->
+        <section class="section-block" id="produtos" aria-labelledby="products-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">ITENS DO TRANSPORTE</p>
+              <h2 id="products-title">Produtos da carga</h2>
+              <p class="section-description">Gerencie os produtos e as quantidades que serão transportadas.</p>
+            </div>
+            <button class="button button-secondary desktop-add" type="button" data-action="add-product">＋ Novo produto</button>
+          </div>
+          <div class="product-list" id="product-list" aria-live="polite"></div>
+        </section>
+
+        <!-- Simulador -->
+        <section class="section-block simulator-section" id="simulador" aria-labelledby="simulator-title">
+          <div class="simulator-card">
+            <div class="simulator-copy">
+              <span class="simulator-icon" aria-hidden="true">✧</span>
+              <p class="eyebrow">FERRAMENTA RÁPIDA</p>
+              <h2 id="simulator-title">Quanto ainda cabe?</h2>
+              <p>Simule quantas unidades adicionais de um produto podem entrar sem ultrapassar os limites do veículo.</p>
+            </div>
+            <div class="simulator-controls">
+              <label for="simulator-product">Produto para simular</label>
+              <select id="simulator-product" class="field-control"></select>
+              <div class="simulation-result" aria-live="polite">
+                <div>
+                  <strong id="simulator-result">—</strong>
+                  <span>unidades adicionais</span>
+                </div>
+                <p id="simulator-note">Selecione um produto para calcular.</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Importação e exportação -->
+        <section class="section-block data-section" id="dados" aria-labelledby="data-title">
+          <div class="section-heading">
+            <div>
+              <p class="eyebrow">INTEGRAÇÃO</p>
+              <h2 id="data-title">Planilha e dados</h2>
+              <p class="section-description">Mantenha o arquivo CSV alinhado com as informações do planejador.</p>
+            </div>
+          </div>
+
+          <div class="data-actions-panel">
+            <div class="data-file-icon" aria-hidden="true">CSV</div>
+            <div class="data-file-copy">
+              <strong>Base de dados do planejamento</strong>
+              <p id="data-description">Os dados da planilha original estão carregados.</p>
+              <span class="privacy-note"><span class="status-dot"></span> Armazenamento local neste navegador</span>
+            </div>
+            <div class="data-buttons">
+              <button class="button button-secondary" type="button" id="link-csv-button">Vincular planilha</button>
+              <button class="button button-quiet" type="button" id="data-import-button">Importar CSV</button>
+              <button class="button button-primary" type="button" id="data-export-button">Exportar CSV</button>
+            </div>
+          </div>
+
+          <p class="data-footnote">
+            O arquivo CSV pode ser importado e exportado a qualquer momento. Em navegadores compatíveis, você também pode vinculá-lo para gravar as alterações diretamente no arquivo selecionado.
+          </p>
+          <input type="file" id="csv-input" accept=".csv,text/csv" hidden>
+        </section>
+
+        <footer class="app-footer">
+          <span>Planejador de Cargas</span>
+          <span>Planeje melhor. Transporte com segurança.</span>
+        </footer>
+      </main>
+    </div>
+  </div>
+
+  <!-- Menu inferior (mobile) -->
+  <nav class="mobile-nav" aria-label="Navegação inferior">
+    <a class="mobile-nav-link active" href="#inicio" data-nav="inicio"><span aria-hidden="true">⌂</span><small>Início</small></a>
+    <a class="mobile-nav-link" href="#produtos" data-nav="produtos"><span aria-hidden="true">▦</span><small>Produtos</small></a>
+    <a class="mobile-nav-link" href="#veiculo" data-nav="veiculo"><span aria-hidden="true">▣</span><small>Veículo</small></a>
+    <a class="mobile-nav-link" href="#dados" data-nav="dados"><span aria-hidden="true">⇄</span><small>Dados</small></a>
+  </nav>
+
+  <!-- Modal: Produto -->
+  <dialog class="modal" id="product-dialog" aria-labelledby="product-dialog-title">
+    <form id="product-form" class="modal-form" novalidate>
+      <div class="modal-heading">
+        <div>
+          <p class="eyebrow">CADASTRO DE PRODUTO</p>
+          <h2 id="product-dialog-title">Adicionar produto</h2>
+        </div>
+        <button class="icon-button" type="button" data-close="product-dialog" aria-label="Fechar">×</button>
+      </div>
+
+      <input type="hidden" id="product-id">
+
+      <div class="form-field">
+        <label for="product-name">Nome do produto</label>
+        <input class="field-control" id="product-name" name="name" type="text" maxlength="60" placeholder="Ex.: Mesa de jantar" autocomplete="off" required>
+        <small>Use um nome que facilite a identificação.</small>
+      </div>
+
+      <div class="form-grid">
+        <div class="form-field">
+          <label for="product-weight">Peso por unidade (kg)</label>
+          <input class="field-control" id="product-weight" name="weightKg" type="number" min="0.001" max="1000000" step="any" inputmode="decimal" placeholder="40" required>
+        </div>
+        <div class="form-field">
+          <label for="product-volume">Volume por unidade (m³)</label>
+          <input class="field-control" id="product-volume" name="volumeM3" type="number" min="0.001" max="1000000" step="any" inputmode="decimal" placeholder="0,25" required>
+        </div>
+      </div>
+
+      <div class="form-field">
+        <label for="product-quantity">Quantidade</label>
+        <input class="field-control" id="product-quantity" name="quantity" type="number" min="0" max="1000000" step="1" inputmode="numeric" value="0" required>
+        <small>Informe zero se o produto estiver cadastrado, mas ainda não for carregar.</small>
+      </div>
+
+      <div class="form-error" id="product-error" role="alert" hidden></div>
+
+      <div class="modal-actions">
+        <button class="button button-quiet" type="button" data-close="product-dialog">Cancelar</button>
+        <button class="button button-primary" type="submit">Salvar produto</button>
+      </div>
+    </form>
+  </dialog>
+
+  <!-- Modal: Veículo -->
+  <dialog class="modal" id="truck-dialog" aria-labelledby="truck-dialog-title">
+    <form id="truck-form" class="modal-form" novalidate>
+      <div class="modal-heading">
+        <div>
+          <p class="eyebrow">CONFIGURAÇÃO DO VEÍCULO</p>
+          <h2 id="truck-dialog-title">Editar veículo</h2>
+        </div>
+        <button class="icon-button" type="button" data-close="truck-dialog" aria-label="Fechar">×</button>
+      </div>
+
+      <div class="form-field">
+        <label for="truck-form-name">Identificação do veículo</label>
+        <input class="field-control" id="truck-form-name" type="text" maxlength="60" required>
+      </div>
+
+      <div class="form-field">
+        <label for="truck-form-weight">Capacidade máxima de peso (kg)</label>
+        <input class="field-control" id="truck-form-weight" type="number" min="0.001" max="100000000" step="any" inputmode="decimal" required>
+      </div>
+
+      <div class="form-field">
+        <label for="truck-form-volume">Capacidade máxima de volume (m³)</label>
+        <input class="field-control" id="truck-form-volume" type="number" min="0.001" max="100000000" step="any" inputmode="decimal" required>
+      </div>
+
+      <div class="form-error" id="truck-error" role="alert" hidden></div>
+
+      <div class="modal-actions">
+        <button class="button button-quiet" type="button" data-close="truck-dialog">Cancelar</button>
+        <button class="button button-primary" type="submit">Salvar veículo</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast-region" id="toast-region" aria-live="polite" aria-atomic="true"></div>
+</body>
+</html>
